@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Year 1 Phonics Check</title>
+<style>
+body{font-family:Arial;background:#eef2f7;text-align:center;margin:0}
+header{background:#2b4eff;color:white;padding:20px;font-size:24px}
+#app{max-width:900px;margin:auto;padding:40px}
+#card{font-size:80px;background:white;padding:60px;border-radius:12px;box-shadow:0 6px 14px rgba(0,0,0,0.15);margin:40px}
+button{font-size:20px;padding:14px 28px;margin:10px;border:none;border-radius:8px;cursor:pointer}
+.correct{background:#2ecc71;color:white}
+.incorrect{background:#e74c3c;color:white}
+.next{background:#3498db;color:white}
+#info{font-size:18px;margin-top:10px}
+#results{margin-top:30px;text-align:left;background:white;padding:20px;border-radius:10px}
+input{font-size:18px;padding:8px;margin:5px}
+</style>
+</head>
+<body>
+
+<header>Phonics Assessment</header>
+
+<div id="app">
+
+<div id="setup">
+<h2>Start Assessment</h2>
+<input id="student" placeholder="Student name">
+<br>
+<button class="next" onclick="startTest()">Start Test</button>
+</div>
+
+<div id="test" style="display:none">
+<div id="info"></div>
+<div id="card"></div>
+
+<button class="correct" onclick="mark(true)">Correct</button>
+<button class="incorrect" onclick="mark(false)">Incorrect</button>
+</div>
+
+<div id="results"></div>
+
+</div>
+
+<script>
+
+const partA = [
+["t","a","s","m","i"],
+["f","d","r","o","g"],
+["h","u","c","b","l"],
+["e","n","v","k","p"],
+["w","j","z"]
+]
+
+const partB = [
+["sit","am","sim","it","mat"],
+["rim","fad","rod","fig","rag"],
+["hug","cub","cot","bag","lit"],
+["hen","vat","peg","nut","kip"],
+["web","jot","zip","wag"],
+["yet","fax","quit","yell"],
+["Kit","Sam","Pop","Will"],
+["Tom","Miss","Don","Len"],
+["Nell","Ann","Jim","Rex"],
+["Jan","Ben","Quiz","Get"]
+]
+
+let student=""
+let phase="A"
+let sets=partA
+let setIndex=0
+let itemIndex=0
+let correct=0
+let errors=0
+let failedSets=0
+
+function startTest(){
+student=document.getElementById("student").value
+if(!student) student="Student"
+
+document.getElementById("setup").style.display="none"
+document.getElementById("test").style.display="block"
+
+showItem()
+}
+
+function showItem(){
+
+document.getElementById("info").innerText=
+`Student: ${student} | Part ${phase} | Set ${setIndex+1}`
+
+let item=sets[setIndex][itemIndex]
+
+document.getElementById("card").innerText=item
+}
+
+function mark(isCorrect){
+
+if(isCorrect){
+correct++
+}else{
+errors++
+}
+
+itemIndex++
+
+if(itemIndex>=sets[setIndex].length){
+finishSet()
+}else{
+showItem()
+}
+}
+
+function finishSet(){
+
+let result=`Set ${setIndex+1}: ${correct}/${sets[setIndex].length}`
+
+if(errors>=1 && phase==="A"){
+failedSets++
+}
+
+if(errors>=2 && phase==="B"){
+failedSets++
+}
+
+document.getElementById("results").innerHTML+=result+"<br>"
+
+setIndex++
+itemIndex=0
+correct=0
+errors=0
+
+if(phase==="A" && failedSets>=2){
+phase="B"
+sets=partB
+setIndex=0
+failedSets=0
+}
+
+if(phase==="B" && failedSets>=2){
+endTest()
+return
+}
+
+if(setIndex>=sets.length){
+endTest()
+return
+}
+
+showItem()
+}
+
+function endTest(){
+
+document.getElementById("card").innerText="Assessment Complete"
+
+document.getElementById("test").style.display="none"
+
+document.getElementById("results").innerHTML += "<br><strong>Finished</strong>"
+
+}
+
+</script>
+
+</body>
+</html>
